@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Tech Codex</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   THE TECH CODEX — Small Book Edition
+   ═══════════════════════════════════════════════════════ */
+:root {
+  --gold: #c9a84c;
+  --gold-dim: #8a6d2f;
+  --ore: #e8d5a3;
+  --dark: #0d0b07;
+  --deep: #110e08;
+  --surface: #1a1508;
+  --text: #c8b99a;
+  --faint: #4a3f2a;
+  --accent: #d4553a;
+  --page-bg: #0f0c08;
+  --book-width: 620px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #050403;
+}
+
+body {
+  color: var(--text);
+  font-family: 'EB Garamond', 'Courier Prime', serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ═══════════════════ BOOK FRAME ═══════════════════ */
+.book-frame {
+  width: var(--book-width);
+  max-width: 96vw;
+  height: 92vh;
+  max-height: 860px;
+  position: relative;
+  background: var(--page-bg);
+  border: 1px solid rgba(201,168,76,0.12);
+  box-shadow:
+    0 0 0 1px rgba(201,168,76,0.05),
+    0 4px 40px rgba(0,0,0,0.6),
+    0 20px 80px rgba(0,0,0,0.4),
+    inset 0 0 80px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+}
+
+.book-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.3;
+}
+
+/* Spine edge */
+.book-frame::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--gold-dim) 0%, var(--gold) 50%, var(--gold-dim) 100%);
+  opacity: 0.15;
+}
+
+/* ═══════════════════ PAGE AREA ═══════════════════ */
+.book-container {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  pointer-events: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--faint) transparent;
+}
+
+.page::-webkit-scrollbar { width: 4px; }
+.page::-webkit-scrollbar-track { background: transparent; }
+.page::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 2px; }
+
+.page.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.page.exit-left {
+  opacity: 0;
+  transform: translateX(-40px);
+}
+
+.page.exit-right {
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+/* ═══════════════════ NAVIGATION ═══════════════════ */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1.2rem;
+  border-top: 1px solid rgba(201,168,76,0.1);
+  background: rgba(10,8,5,0.9);
+  position: relative;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.nav-btn {
+  background: none;
+  border: 1px solid var(--faint);
+  color: var(--gold);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  padding: 0.35rem 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nav-btn:hover {
+  background: var(--gold);
+  color: var(--dark);
+  border-color: var(--gold);
+}
+
+.nav-btn:disabled {
+  opacity: 0.2;
+  cursor: default;
+  pointer-events: none;
+}
+
+.nav-info {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.nav-chapter {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+}
+
+.nav-page {
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: var(--faint);
+  font-family: 'Courier Prime', monospace;
+}
+
+.nav-toc-btn {
+  position: absolute;
+  top: 0.8rem;
+  right: 1rem;
+  z-index: 51;
+  background: none;
+  border: 1px solid rgba(201,168,76,0.15);
+  color: var(--gold-dim);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.nav-toc-btn:hover {
+  background: var(--gold);
+  color: var(--dark);
+  border-color: var(--gold);
+}
+
+/* ═══════════════════ COVER ═══════════════════ */
+.cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+  padding: 3rem 2.5rem;
+  position: relative;
+}
+
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 40%, rgba(201,168,76,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.cover-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.6em;
+  color: var(--gold-dim);
+  margin-bottom: 1.5rem;
+}
+
+.cover-rule {
+  width: 50px;
+  height: 1px;
+  background: var(--gold);
+  margin: 0 auto 2rem;
+  opacity: 0.5;
+}
+
+.cover h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 4.5rem;
+  line-height: 0.9;
+  color: var(--ore);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.cover h1 em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.cover-sub {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--gold-dim);
+  margin-bottom: 2rem;
+}
+
+.cover-desc {
+  max-width: 400px;
+  font-size: 0.85rem;
+  line-height: 1.75;
+  color: var(--text);
+  opacity: 0.65;
+  margin-bottom: 2rem;
+}
+
+.cover-meta {
+  font-size: 0.5rem;
+  letter-spacing: 0.4em;
+  color: var(--faint);
+  text-transform: uppercase;
+  font-family: 'Courier Prime', monospace;
+}
+
+.cover-enter {
+  margin-top: 2rem;
+  background: none;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  padding: 0.6rem 2.5rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.cover-enter:hover {
+  background: var(--gold);
+  color: var(--dark);
+}
+
+/* ═══════════════════ TABLE OF CONTENTS ═══════════════════ */
+.toc {
+  padding: 2.5rem 2.5rem 3rem;
+}
+
+.toc-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.toc-header h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.8rem;
+  color: var(--ore);
+  margin-bottom: 0.3rem;
+}
+
+.toc-header-sub {
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: var(--faint);
+  text-transform: uppercase;
+  font-family: 'Courier Prime', monospace;
+}
+
+.toc-chapter {
+  margin-bottom: 1.5rem;
+}
+
+.toc-chapter-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.4em;
+  color: var(--gold);
+  text-transform: uppercase;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+  margin-bottom: 0.4rem;
+}
+
+.toc-entry {
+  display: flex;
+  align-items: baseline;
+  padding: 0.3rem 0;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-bottom: 1px solid rgba(74,63,42,0.1);
+}
+
+.toc-entry:hover { padding-left: 0.4rem; }
+.toc-entry:hover .toc-name { color: var(--gold); }
+
+.toc-num {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.7rem;
+  color: var(--gold-dim);
+  min-width: 2rem;
+  opacity: 0.5;
+}
+
+.toc-name {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.95rem;
+  color: var(--ore);
+  flex: 1;
+  transition: color 0.2s;
+}
+
+.toc-dots {
+  flex: 1;
+  border-bottom: 1px dotted var(--faint);
+  margin: 0 0.5rem;
+  min-width: 1rem;
+  opacity: 0.2;
+  align-self: center;
+  transform: translateY(-3px);
+}
+
+.toc-page-ref {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.65rem;
+  color: var(--faint);
+}
+
+/* ═══════════════════ CHAPTER TITLE PAGES ═══════════════════ */
+.chapter-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+  padding: 3rem 2rem;
+  position: relative;
+}
+
+.chapter-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(201,168,76,0.03) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.chapter-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.6em;
+  color: var(--gold-dim);
+  margin-bottom: 0.8rem;
+}
+
+.chapter-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.8rem;
+  color: var(--ore);
+  line-height: 1;
+  margin-bottom: 1.2rem;
+}
+
+.chapter-rule {
+  width: 30px;
+  height: 2px;
+  background: var(--gold);
+  margin: 0 auto 1.2rem;
+}
+
+.chapter-archetypes {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.8rem;
+  line-height: 2;
+  color: var(--faint);
+  font-style: italic;
+}
+
+/* ═══════════════════ ARCHETYPE PAGES ═══════════════════ */
+.archetype-page {
+  padding: 2.5rem 2.5rem 3rem;
+}
+
+.arch-header {
+  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.arch-watermark {
+  position: absolute;
+  top: -1rem;
+  right: -0.5rem;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem;
+  color: var(--gold);
+  opacity: 0.025;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.arch-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.arch-kicker-line {
+  width: 20px;
+  height: 1px;
+  background: var(--accent);
+  display: inline-block;
+}
+
+.arch-kicker-text {
+  font-size: 0.55rem;
+  letter-spacing: 0.4em;
+  color: var(--accent);
+  text-transform: uppercase;
+  font-family: 'Courier Prime', monospace;
+}
+
+.arch-vol {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: var(--faint);
+  margin-bottom: 0.5rem;
+}
+
+.arch-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.6rem;
+  color: var(--ore);
+  line-height: 0.95;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+.arch-lore {
+  border-left: 2px solid var(--gold-dim);
+  padding-left: 1.2rem;
+  margin-bottom: 2rem;
+}
+
+.arch-lore p {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.arch-quote {
+  background: linear-gradient(135deg, rgba(201,168,76,0.04) 0%, transparent 60%);
+  border: 1px solid rgba(201,168,76,0.1);
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.arch-quote-mark {
+  position: absolute;
+  top: -0.2rem;
+  left: 0.8rem;
+  font-family: 'DM Serif Display', serif;
+  font-size: 3rem;
+  color: var(--gold);
+  opacity: 0.12;
+  line-height: 1;
+}
+
+.arch-quote p {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ore);
+  opacity: 0.85;
+}
+
+.arch-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.1);
+  margin-bottom: 2rem;
+}
+
+.arch-stat {
+  background: var(--deep);
+  padding: 0.8rem 1rem;
+}
+
+.arch-stat-label {
+  font-size: 0.5rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 0.3rem;
+  font-family: 'Courier Prime', monospace;
+}
+
+.arch-stat-value {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.95rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+}
+
+.arch-examples-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.4em;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+
+.arch-examples {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1px;
+  background: rgba(201,168,76,0.08);
+  border: 1px solid rgba(201,168,76,0.08);
+  margin-bottom: 2rem;
+}
+
+.arch-example {
+  background: var(--deep);
+  padding: 1rem 1.2rem;
+  transition: background 0.3s;
+}
+
+.arch-example:hover { background: var(--surface); }
+
+.arch-example-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.05rem;
+  color: var(--ore);
+  margin-bottom: 0.3rem;
+  transition: color 0.3s;
+}
+
+.arch-example:hover .arch-example-name { color: var(--gold); }
+
+.arch-example-desc {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+.arch-flaw {
+  border-top: 1px solid rgba(201,168,76,0.1);
+  padding-top: 1.5rem;
+}
+
+.arch-flaw-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.arch-flaw-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  display: inline-block;
+}
+
+.arch-flaw p {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--text);
+  opacity: 0.8;
+}
+
+/* ═══════════════════ COLOPHON ═══════════════════ */
+.colophon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+  padding: 3rem 2rem;
+}
+
+.colophon h2 {
+  font-family: 'DM Serif Display', serif;
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--ore);
+  margin-bottom: 1.2rem;
+  opacity: 0.7;
+  max-width: 380px;
+  line-height: 1.5;
+}
+
+.colophon .end-rule {
+  width: 30px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.3;
+  margin-bottom: 1.2rem;
+}
+
+.colophon p {
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: var(--faint);
+  text-transform: uppercase;
+  font-family: 'Courier Prime', monospace;
+}
+
+/* ═══════════════════ RESPONSIVE ═══════════════════ */
+@media (max-width: 640px) {
+  .book-frame {
+    height: 100vh;
+    max-height: none;
+    border: none;
+    box-shadow: none;
+  }
+  .archetype-page { padding: 2rem 1.5rem 3rem; }
+  .toc { padding: 2rem 1.5rem 3rem; }
+  .arch-stats { grid-template-columns: 1fr; }
+  .cover h1 { font-size: 3rem; }
+  .arch-title { font-size: 2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="book-frame">
+  <button class="nav-toc-btn" id="tocBtn">Contents</button>
+  <div class="book-container" id="book"></div>
+  <nav class="nav-bar">
+    <button class="nav-btn" id="prevBtn"><span>&#8592;</span> Prev</button>
+    <div class="nav-info">
+      <div class="nav-chapter" id="navChapter"></div>
+      <div class="nav-page" id="navPage"></div>
+    </div>
+    <button class="nav-btn" id="nextBtn">Next <span>&#8594;</span></button>
+  </nav>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   THE TECH CODEX — All archetype data (static, trusted)
+   26 Archetypes across 7 Chapters
+   ═══════════════════════════════════════════════════════ */
+var CHAPTERS = [
+  { num: 'I', title: 'Platform & Network', archetypes: [0,1,2,3] },
+  { num: 'II', title: 'Data & Intelligence', archetypes: [4,5,6,7] },
+  { num: 'III', title: 'Infrastructure', archetypes: [8,9,10] },
+  { num: 'IV', title: 'Product', archetypes: [11,12,13,14] },
+  { num: 'V', title: 'Distribution', archetypes: [15,16,17] },
+  { num: 'VI', title: 'Opportunism', archetypes: [18,19,20,21] },
+  { num: 'VII', title: 'The Invisible Layer', archetypes: [22,23,24,25] },
+];
+
+var ARCHETYPES = [
+  {
+    num: 1, name: 'The Marketplace',
+    lore: "They build nothing. They sell nothing. They simply stand at the crossroads where buyers and sellers were already looking for each other, and they charge a toll for the introduction. The Marketplace is the oldest archetype in commerce, reborn in code. Its power is gravitational: the more sellers arrive, the more buyers follow, and vice versa, until leaving becomes unthinkable.",
+    quote: "Own the intersection, and both roads pay tribute.",
+    coreAsset: 'Liquidity', moat: 'Network Effects',
+    revenueModel: 'Transaction Fee (Take Rate)', takeRate: '10\u201325% per transaction', marketSize: '$3.5T GMV (top 100 marketplaces)', topExit: 'Airbnb IPO: $86B',
+    examples: [
+      { name: 'eBay', desc: "Proved that strangers on the internet would buy from each other. Built trust infrastructure that made the leap of faith rational." },
+      { name: 'Airbnb', desc: "Turned every apartment into a hotel room. Unlocked dead inventory and matched it with travelers who wanted authenticity over sterility." },
+      { name: 'Etsy', desc: "Found the long tail of handmade goods and gave it a storefront. Aggregated a million artisans who could never afford their own marketing." },
+    ],
+    flaw: "Disintermediation. Once buyers and sellers know each other, they route around you. The marketplace must continuously prove it adds more value than its take rate removes \u2014 or watch its best participants leave through the back door.",
+  },
+  {
+    num: 2, name: 'The Network Weaver',
+    lore: "The Network Weaver doesn\u2019t sell a product. They sell proximity to other people. Every new user makes the network more valuable for every existing user, creating a gravitational pull that compounds silently until the network becomes synonymous with the activity itself. The Weaver understands that social graphs, once formed, are nearly impossible to replicate.",
+    quote: "The product is the people. Everything else is scaffolding.",
+    coreAsset: 'Social Graph', moat: 'Switching Costs + Identity Lock-in',
+    revenueModel: 'Advertising + Premium Tiers', takeRate: '$7\u201330 ARPU/year (ads)', marketSize: '$200B+ social media ad market', topExit: 'Meta: $1.5T market cap',
+    examples: [
+      { name: 'Facebook', desc: "Mapped the real-world social graph onto the internet. Your friends were already there, so you had to be too." },
+      { name: 'LinkedIn', desc: "Turned professional identity into a network effect. Your resume lives there because recruiters live there." },
+      { name: 'Discord', desc: "Built community infrastructure so good that entire subcultures moved in permanently. The server IS the community." },
+    ],
+    flaw: "The network can turn toxic, and once it does, the same gravity that kept users in begins to repel them. The exodus, when it comes, is sudden and total.",
+  },
+  {
+    num: 3, name: 'The Platform King',
+    lore: "The Platform King builds the stage and lets others perform on it. They don\u2019t create the apps, the content, or the transactions \u2014 they create the environment where all of it happens. Their power comes from being the substrate: the layer everyone else builds on top of. To leave the platform means abandoning everything built upon it.",
+    quote: "Build the stage. Let them dance. Tax the performance.",
+    coreAsset: 'Developer Ecosystem', moat: 'Ecosystem Lock-in',
+    revenueModel: 'Platform Tax (15\u201330%)', takeRate: '15\u201330% of all transactions', marketSize: '$500B+ app economy', topExit: 'Apple App Store: $100B+/yr revenue',
+    examples: [
+      { name: 'Apple (iOS)', desc: "Created a walled garden so lush that developers and users alike chose captivity over freedom. The 30% toll is the price of access to a billion wallets." },
+      { name: 'Salesforce', desc: "Turned a CRM into an operating system for business. The AppExchange made Salesforce the platform, not the product." },
+      { name: 'Shopify', desc: "Made entrepreneurship a platform play. Every theme, app, and integration built on Shopify makes it harder for merchants to leave." },
+    ],
+    flaw: "Platform tyranny. When the King extracts too much from its subjects \u2014 raising fees, copying popular apps, changing rules \u2014 the ecosystem revolts.",
+  },
+  {
+    num: 4, name: 'The Aggregator',
+    lore: "The Aggregator sits between fragmented supply and massive demand, organizing chaos into a single clean interface. They don\u2019t own the supply \u2014 they organize it. They win by owning the demand side so completely that suppliers have no choice but to participate on the Aggregator\u2019s terms.",
+    quote: "Control demand, and supply has no choice but to comply.",
+    coreAsset: 'Demand Aggregation', moat: 'User Habit + Brand',
+    revenueModel: 'Ads + Subscriptions + Commission', takeRate: '15\u201330% commission or $10\u201320/mo sub', marketSize: '$350B+ (search, streaming, delivery)', topExit: 'Google: $2T market cap',
+    examples: [
+      { name: 'Google Search', desc: "Aggregated every website on earth and became the front door to the internet. Websites optimize for Google, not the other way around." },
+      { name: 'Netflix', desc: "Aggregated entertainment so completely that a generation forgot what channels were. Then started making their own supply." },
+      { name: 'DoorDash', desc: "Aggregated every restaurant menu in a city into one app. Restaurants that refused to join disappeared from consumer consciousness." },
+    ],
+    flaw: "Supply rebellion. When suppliers realize the Aggregator has captured their customers and they\u2019ve become interchangeable commodities, they seek direct relationships.",
+  },
+  {
+    num: 5, name: 'The Miner',
+    lore: "They operate in the unglamorous layer beneath the product. No flashy UI to start \u2014 just spiders, scrapers, parsers, and pipelines running in the dark. Their insight is deceptively simple: structured data is scarce, and the web is full of unstructured data waiting to be claimed. The Miner doesn\u2019t invent information. They extract it, normalize it, and sell legibility at a margin that compounds.",
+    quote: "The web is a perfect record of human commerce. Most people read it. Miners read it as ore.",
+    coreAsset: 'Proprietary Data', moat: 'Accumulation Over Time',
+    revenueModel: 'Subscription (Data-as-a-Service)', takeRate: '$15\u2013150K ACV', marketSize: '$50B+ data-as-a-service market', topExit: 'ZoomInfo IPO: $8B',
+    examples: [
+      { name: 'ZoomInfo', desc: "Started scraping business directories and email signatures when everyone else was building CRMs. Realized the directory was the product. Went public at $8B." },
+      { name: 'Clearbit', desc: "Crawled the entire visible web to build a real-time enrichment layer. Any email in, full company profile out. HubSpot paid ~$150M for the dataset." },
+      { name: 'Similarweb', desc: "Traffic data was always public in aggregate. Nobody had stitched it together properly. Built a panel, crawled the web, sold competitive intelligence." },
+    ],
+    flaw: "Source decay. The veins run dry. Regulations tighten, APIs close, anti-scraping walls go up. The Miner who depends on a single source wakes up one morning to find the mine has been sealed.",
+  },
+  {
+    num: 6, name: 'The Cartographer',
+    lore: "The Cartographer maps territory that others didn\u2019t know existed. They take raw, chaotic information landscapes and transform them into navigable terrain. Their power is in making the invisible visible \u2014 revealing patterns, connections, and structures that were always there but never charted.",
+    quote: "The map is not the territory. But whoever draws the map controls how everyone else sees it.",
+    coreAsset: 'Spatial/Relational Intelligence', moat: 'Data Depth + Visualization',
+    revenueModel: 'Enterprise License + Usage-Based', takeRate: '$100K\u20131M+ ACV (enterprise)', marketSize: '$80B+ analytics & BI market', topExit: 'Palantir: $50B+ market cap',
+    examples: [
+      { name: 'Palantir', desc: "Mapped the hidden connections between people, events, and organizations for intelligence agencies. Then brought the same lens to enterprise." },
+      { name: 'Mapbox', desc: "Rebuilt the map layer of the internet from scratch. Every ride-share app, every delivery service runs on their cartography." },
+      { name: 'Databricks', desc: "Mapped the data lakehouse \u2014 unifying the chaotic terrain between data warehouses and data lakes." },
+    ],
+    flaw: "The territory changes faster than the map. If the Cartographer can\u2019t keep their intelligence current, the map becomes a historical artifact \u2014 interesting but useless for navigation.",
+  },
+  {
+    num: 7, name: 'The Oracle',
+    lore: "The Oracle doesn\u2019t describe what is. It predicts what will be. Built on models, trained on history, and refined by feedback loops, the Oracle converts uncertainty into probability and probability into profit. Its customers don\u2019t buy software \u2014 they buy foresight.",
+    quote: "The future is not a mystery. It\u2019s a dataset that hasn\u2019t been collected yet.",
+    coreAsset: 'Predictive Models', moat: 'Data Flywheel + Accuracy',
+    revenueModel: 'SaaS + Usage-Based Prediction API', takeRate: '$30\u2013500K ACV', marketSize: '$35B+ predictive analytics market', topExit: 'Gong: $7.2B valuation',
+    examples: [
+      { name: 'Stripe Radar', desc: "Sees fraud before it happens by learning from billions of transactions across every Stripe merchant. Each new payment makes the model smarter." },
+      { name: 'Gong', desc: "Records every sales call and predicts which deals will close. The oracle that tells you your own future is impossible to unsubscribe from." },
+      { name: 'Uptake', desc: "Predicts when industrial equipment will fail before it does. Turns maintenance from reactive to prescient." },
+    ],
+    flaw: "Model rot. The world shifts and the model doesn\u2019t. Predictions that were once accurate become dangerously wrong. The Oracle that doesn\u2019t continuously retrain becomes a false prophet.",
+  },
+  {
+    num: 8, name: 'The Watchman',
+    lore: "The Watchman guards the perimeter. They monitor, detect, and alert \u2014 transforming the anxiety of the unknown into the confidence of continuous surveillance. Their value is asymmetric: what they prevent is always worth more than what they cost.",
+    quote: "You don\u2019t pay the Watchman for the nights when nothing happens. You pay for the one night something does.",
+    coreAsset: 'Threat Intelligence', moat: 'Coverage + Trust',
+    revenueModel: 'Subscription (per endpoint/host)', takeRate: '$5\u201315/endpoint/mo or $50\u2013500K ACV', marketSize: '$190B+ cybersecurity market', topExit: 'CrowdStrike: $75B market cap',
+    examples: [
+      { name: 'CrowdStrike', desc: "Planted sensors on millions of endpoints and built a hive mind for cyber defense. Every attack seen anywhere strengthens protection everywhere." },
+      { name: 'Datadog', desc: "Watches every server, every container, every microservice. Became the single pane of glass for infrastructure observability." },
+      { name: 'PagerDuty', desc: "Turned incident response into a system. When something breaks at 3 AM, PagerDuty decides who wakes up." },
+    ],
+    flaw: "Alert fatigue. The Watchman that cries wolf too often gets ignored. When every anomaly is flagged as critical, nothing is.",
+  },
+  {
+    num: 9, name: 'The Toll Collector',
+    lore: "The Toll Collector builds the bridge, then charges everyone who crosses it. They position themselves at inevitable chokepoints \u2014 payment processing, authentication, compliance \u2014 where every transaction must pass through. They don\u2019t need to be loved. They need to be unavoidable.",
+    quote: "Don\u2019t build the destination. Build the only road that leads there.",
+    coreAsset: 'Transaction Flow', moat: 'Switching Costs + Integration Depth',
+    revenueModel: 'Per-Transaction Fee (%)', takeRate: '1\u20133% per transaction', marketSize: '$2.5T+ digital payments volume', topExit: 'Stripe: $65B valuation',
+    examples: [
+      { name: 'Stripe', desc: "Made accepting payments online as simple as seven lines of code. The toll is 2.9% of all internet commerce." },
+      { name: 'Twilio', desc: "Became the phone company for the internet age. Every text, every call, every verification code \u2014 Twilio takes its cut." },
+      { name: 'Plaid', desc: "Became the connection layer between apps and bank accounts. Every fintech startup routes through Plaid." },
+    ],
+    flaw: "Commoditization. When the bridge is profitable enough, others build competing bridges. Pricing power fades when alternatives appear.",
+  },
+  {
+    num: 10, name: 'The Pipe Layer',
+    lore: "The Pipe Layer builds the invisible infrastructure that everything else flows through. They don\u2019t care what\u2019s in the pipe \u2014 data, messages, transactions \u2014 only that it flows reliably, at scale, without interruption. Without them, nothing above ground functions.",
+    quote: "Nobody thinks about plumbing until it breaks. That\u2019s the point.",
+    coreAsset: 'Infrastructure Layer', moat: 'Replacement Cost',
+    revenueModel: 'Usage-Based (compute/bandwidth)', takeRate: 'Pay-per-use, $0.01\u2013$0.10/GB or /hr', marketSize: '$600B+ cloud infrastructure', topExit: 'AWS: $100B+ ARR',
+    examples: [
+      { name: 'AWS', desc: "Laid the pipes of the cloud. Every startup, every enterprise, every government agency flows through Amazon\u2019s infrastructure." },
+      { name: 'Confluent (Kafka)', desc: "Became the central nervous system for real-time data at every major enterprise. Events flow through Kafka like blood through arteries." },
+      { name: 'Cloudflare', desc: "Built the pipe between users and websites. A third of the internet\u2019s traffic touches their infrastructure." },
+    ],
+    flaw: "Invisibility becomes vulnerability. The Pipe Layer\u2019s success makes it forgettable \u2014 and forgettable means under-budgeted.",
+  },
+  {
+    num: 11, name: 'The Enabler',
+    lore: "The Enabler gives others the power to build what they couldn\u2019t build alone. They democratize capability \u2014 turning complex infrastructure, specialized knowledge, or expensive tooling into a simple API or platform that anyone can use.",
+    quote: "Make others powerful, and they\u2019ll never leave you.",
+    coreAsset: 'Capability Abstraction', moat: 'Ecosystem + Dependency',
+    revenueModel: 'Freemium + Usage-Based SaaS', takeRate: '$0\u2013$20/mo free tier, $20\u2013500/mo pro', marketSize: '$45B+ developer tools market', topExit: 'Auth0 acquired: $6.5B',
+    examples: [
+      { name: 'Vercel', desc: "Took the pain out of deploying web applications. Frontend developers ship in minutes instead of days." },
+      { name: 'Auth0', desc: "Made authentication a solved problem. Developers stop building login systems and start building products." },
+      { name: 'Algolia', desc: "Turned search from a six-month project into a six-minute integration." },
+    ],
+    flaw: "Platform risk. When AWS, Google, or Microsoft launches a competing service at cost, the Enabler must prove specialization beats scale.",
+  },
+  {
+    num: 12, name: 'The Workflow Capturer',
+    lore: "The Workflow Capturer studies how people actually work \u2014 not how they say they work \u2014 and builds software that mirrors their existing process so precisely that adoption feels like recognition, not change. The process and the product fuse until separation is unthinkable.",
+    quote: "Don\u2019t change how they work. Capture it. Then they can\u2019t work without you.",
+    coreAsset: 'Process Ownership', moat: 'Habit + Data Lock-in',
+    revenueModel: 'Per-Seat SaaS', takeRate: '$8\u201320/user/month', marketSize: '$25B+ collaboration tools', topExit: 'Figma: $20B (Adobe acquisition attempt)',
+    examples: [
+      { name: 'Figma', desc: "Captured the entire design workflow in the browser. Designers didn\u2019t switch to Figma. They realized they were already working the way Figma worked." },
+      { name: 'Notion', desc: "Captured notes, wikis, databases, and project management into one malleable surface. Leaving means abandoning the organizational brain." },
+      { name: 'Linear', desc: "Captured how modern engineering teams actually track work. Fast, opinionated, precisely calibrated. The tool disappeared into the habit." },
+    ],
+    flaw: "Workflow drift. The way people work evolves, and the Capturer that doesn\u2019t evolve with them becomes a cage instead of a mirror.",
+  },
+  {
+    num: 13, name: 'The Painkiller',
+    lore: "The Painkiller finds the wound and presses on it \u2014 hard \u2014 until the customer reaches for their wallet. No education needed, no vision to sell. The pain is now, it\u2019s acute, and the Painkiller makes it stop. The sales cycle is short because the alternative is suffering.",
+    quote: "Vitamins are optional. Painkillers are mandatory.",
+    coreAsset: 'Acute Problem Resolution', moat: 'Urgency + Critical Path',
+    revenueModel: 'SaaS (land fast, expand later)', takeRate: '$5\u201350K ACV (mid-market sweet spot)', marketSize: 'Varies \u2014 each pain is a niche', topExit: 'Vanta: $2.5B valuation',
+    examples: [
+      { name: 'Zendesk', desc: "Customer complaints were piling up in shared inboxes. Zendesk gave support teams a system. The fix was immediate." },
+      { name: 'Vanta', desc: "SOC 2 compliance was a months-long nightmare blocking enterprise deals. Vanta automated it to weeks." },
+      { name: 'Expensify', desc: "Expense reports were universally despised. Every employee, every company, every month. Nobody needed convincing." },
+    ],
+    flaw: "Pain fades. Once the acute problem is solved, the Painkiller must find new wounds to treat or risk becoming a commodity.",
+  },
+  {
+    num: 14, name: 'The Vitamin',
+    lore: "The Vitamin doesn\u2019t solve an urgent problem. It makes something that\u2019s already working... work better. The challenge is that nobody wakes up desperate for a vitamin. The Vitamin must create desire where there was no desperation, and build a habit so strong that absence feels like withdrawal.",
+    quote: "They don\u2019t need you. Make them want you so badly that the distinction stops mattering.",
+    coreAsset: 'Engagement + Habit', moat: 'Brand + Emotional Lock-in',
+    revenueModel: 'Freemium \u2192 Per-Seat SaaS', takeRate: '$0 free, $7\u201312/user/mo paid', marketSize: '$30B+ productivity tools', topExit: 'Slack acquired: $27.7B (Salesforce)',
+    examples: [
+      { name: 'Slack', desc: "Email worked fine. Nobody was dying without Slack. But once teams experienced it, email felt like sending telegrams. The vitamin became essential." },
+      { name: 'Canva', desc: "People could already make presentations in PowerPoint. Canva made it delightful. Vitamins win on joy, not necessity." },
+      { name: 'Loom', desc: "You could always write an email or hop on a call. Loom offered a third option that was faster and more human." },
+    ],
+    flaw: "Churn. Since the Vitamin solves no urgent problem, customers drop it first when budgets tighten.",
+  },
+  {
+    num: 15, name: 'The Trojan Horse',
+    lore: "The Trojan Horse enters through the side door. It arrives as a free tool, a simple utility, an innocent integration \u2014 and by the time the organization realizes how deeply embedded it\u2019s become, removal would require surgery. The Trojan Horse is patient. It gives generously before revealing its full ambition.",
+    quote: "Enter as a gift. Expand until they can\u2019t imagine life before you arrived.",
+    coreAsset: 'Embedded Adoption', moat: 'Bottom-up Penetration',
+    revenueModel: 'Free \u2192 Team \u2192 Enterprise upsell', takeRate: '$0 \u2192 $15K\u2013200K+ enterprise ACV', marketSize: 'PLG SaaS: $50B+ segment', topExit: 'Zoom IPO: $160B peak market cap',
+    examples: [
+      { name: 'Dropbox', desc: "Started as a simple file sync tool. Free, effortless, invisible. By the time IT departments noticed, every employee was already using it." },
+      { name: 'Calendly', desc: "A simple scheduling link. No procurement needed. One person shares their link, and suddenly the whole organization is using it." },
+      { name: 'Zoom', desc: "Entered as \u2018the video call that actually works.\u2019 Free tier, no download friction. By the time enterprises evaluated it formally, every team was already on it." },
+    ],
+    flaw: "The enterprise strikes back. IT departments build defenses against bottom-up adoption. The Trojan Horse that can\u2019t convert grassroots usage into enterprise contracts gets blocked or replaced.",
+  },
+  {
+    num: 16, name: 'The Category Creator',
+    lore: "The Category Creator doesn\u2019t enter a market \u2014 they invent one. They name the space, define the criteria, and position themselves as the inevitable leader of a territory that didn\u2019t exist until they drew the borders. You can\u2019t be compared to competitors when you\u2019ve defined a space where no competitors exist yet.",
+    quote: "Don\u2019t compete in their category. Create yours, and make them compete in it.",
+    coreAsset: 'Category Ownership', moat: 'Narrative + First-mover Definition',
+    revenueModel: 'SaaS + Content + Events ecosystem', takeRate: '$10\u2013100K ACV', marketSize: 'They create the TAM \u2014 $0 to $10B+', topExit: 'HubSpot: $35B+ market cap',
+    examples: [
+      { name: 'HubSpot', desc: "Invented \u2018inbound marketing\u2019 as a category. Wrote the book, built the conference, defined the methodology. Then sold the only software that did it." },
+      { name: 'Drift', desc: "Created \u2018conversational marketing\u2019 and made every other chat widget feel like it was missing the point." },
+      { name: 'Gainsight', desc: "Invented \u2018Customer Success\u2019 as a business function with its own software category. Before Gainsight, it was \u2018account management.\u2019" },
+    ],
+    flaw: "Category confusion. If the market doesn\u2019t buy the category definition, the creator is left shouting into the void. A competitor with better execution can co-opt the category name and claim the throne.",
+  },
+  {
+    num: 17, name: 'The Unbundler',
+    lore: "The Unbundler looks at a bloated, all-in-one incumbent and sees a buffet where customers are forced to pay for the whole meal when they only want the salad. They extract one feature, one workflow, one use case \u2014 and build an entire company around doing that one thing ten times better.",
+    quote: "Every bloated suite is a bundle of startups waiting to be born.",
+    coreAsset: 'Focus + Superiority', moat: 'Best-in-class Depth',
+    revenueModel: 'SaaS (undercut incumbent pricing)', takeRate: '$5\u201330/user/mo (cheaper than suite)', marketSize: 'Fraction of incumbent\u2019s TAM', topExit: 'Figma: $20B / Loom: $975M',
+    examples: [
+      { name: 'Substack', desc: "Unbundled the newsletter from WordPress, Medium, and Mailchimp. Took one feature \u2014 writing and monetizing essays \u2014 and built an empire." },
+      { name: 'Figma', desc: "Unbundled design from Adobe Creative Suite. Took the UI/UX workflow and built it natively for the browser and for collaboration." },
+      { name: 'Loom', desc: "Unbundled the quick video message from Zoom, email, and Slack. Just the async video message, done perfectly." },
+    ],
+    flaw: "Rebundling. The very success of unbundling invites the next generation to bundle the unbundled products back together. The Unbundler that stays narrow gets absorbed.",
+  },
+  {
+    num: 18, name: 'The Rebundler',
+    lore: "The Rebundler watches the Unbundlers carve up the landscape and then sweeps in to stitch the pieces back together. They see the fragmentation tax \u2014 ten logins, ten invoices, ten integrations \u2014 and offer consolidation. One platform, one bill, one throat to choke.",
+    quote: "They unbundled it. We\u2019ll put it back together \u2014 better.",
+    coreAsset: 'Integration + Consolidation', moat: 'Convenience + Vendor Consolidation',
+    revenueModel: 'Platform SaaS (multi-product)', takeRate: '$20\u2013100/user/mo (suite pricing)', marketSize: '$60B+ horizontal SaaS', topExit: 'Rippling: $13.5B valuation',
+    examples: [
+      { name: 'Rippling', desc: "Rebundled HR, IT, payroll, and device management into one employee system. Why use six vendors when one does it all?" },
+      { name: 'HubSpot', desc: "Started as marketing, then rebundled sales, service, CMS, and operations into one platform. The all-in-one CRM for the mid-market." },
+      { name: 'Monday.com', desc: "Rebundled project management, CRM, dev tracking, and workflows into a single flexible platform." },
+    ],
+    flaw: "Mediocrity across the board. When a focused Unbundler arrives with a 10x better solution for one critical workflow, \u2018good enough\u2019 stops being good enough.",
+  },
+  // ═══════════════════ CHAPTER VI: OPPORTUNISM ═══════════════════
+  {
+    num: 19, name: 'The Arms Dealer',
+    lore: "The Arms Dealer sells tools to both sides of a conflict without picking one. They thrive in competitive markets by being neutral infrastructure for all combatants. The Arms Dealer doesn\u2019t care who wins \u2014 they profit from the war itself. Their neutrality isn\u2019t moral. It\u2019s strategic. The moment they pick a side, they lose half their market.",
+    quote: "When two armies fight, sell weapons to both.",
+    coreAsset: 'Neutrality', moat: 'Trust Through Non-competition',
+    revenueModel: 'SaaS + Revenue Share', takeRate: '$29\u2013$2K/mo + 0.5\u20132% rev share', marketSize: 'Proportional to the war\u2019s size', topExit: 'Shopify: $120B peak market cap',
+    examples: [
+      { name: 'Shopify', desc: "Powers competing stores side by side. Your fiercest competitor might run on the same infrastructure. Shopify doesn\u2019t care \u2014 both pay rent." },
+      { name: 'Unity', desc: "Powers competing games across every genre and platform. Unity doesn\u2019t pick winners in gaming. It arms everyone and takes a cut." },
+      { name: 'Stripe Atlas', desc: "Helps competing startups incorporate, open bank accounts, and start accepting payments. May the best company win \u2014 Stripe profits either way." },
+    ],
+    flaw: "One customer gets big enough to build their own weapons. When your biggest buyer vertically integrates, you lose the account that funded everything. Amazon built AWS; Epic built Unreal. The Arms Dealer\u2019s best customer is always the biggest threat.",
+  },
+  {
+    num: 20, name: 'The Pickaxe Seller',
+    lore: "The Pickaxe Seller doesn\u2019t mine gold. They sell pickaxes to the gold miners. During every gold rush \u2014 crypto, AI, no-code, whatever \u2014 the Pickaxe Seller shows up with the tools and walks away rich regardless of who strikes gold. Their business model is a meta-bet: they don\u2019t need to be right about which company wins, only that the rush itself is real.",
+    quote: "In a gold rush, sell shovels.",
+    coreAsset: 'Rush Dependency', moat: 'Timing + Essential Tooling',
+    revenueModel: 'Hardware sales + licensing', takeRate: '$10K\u201340K per GPU / $20\u2013100/mo/seat', marketSize: 'Tracks the rush: $0 to $300B+', topExit: 'NVIDIA: $3T+ market cap',
+    examples: [
+      { name: 'NVIDIA', desc: "Sells GPUs to every AI company. Doesn\u2019t matter if OpenAI or Google wins the AI race. They all need NVIDIA chips. $2T+ valuation from selling pickaxes." },
+      { name: 'Cursor / Replit', desc: "Sells AI-powered dev tools during the vibe coding wave. Every developer experimenting with AI-assisted coding needs a tool. The rush funds the seller." },
+      { name: 'Netlify / Vercel', desc: "Sold deployment infrastructure during the Jamstack gold rush. Every developer building static sites needed somewhere to ship them." },
+    ],
+    flaw: "The rush ends. Every gold rush has a hangover, and the Pickaxe Seller\u2019s revenue craters with it. The seller who doesn\u2019t diversify before the rush fades becomes a relic of a hype cycle.",
+  },
+  {
+    num: 21, name: 'The Parasite',
+    lore: "The Parasite builds entirely on top of another platform\u2019s ecosystem, extracting value from its host without permission or blessing. They exploit gaps, inefficiencies, or oversights in the host platform. The Parasite is fast, opportunistic, and often delivers better UX than the host itself \u2014 which is exactly why the host eventually kills them.",
+    quote: "Build where the attention already is. Ask forgiveness never.",
+    coreAsset: 'Host Exploitation', moat: 'Speed + User Loyalty',
+    revenueModel: 'SaaS (riding host\u2019s distribution)', takeRate: '$30\u2013200/mo (SMB tools)', marketSize: 'Capped by host\u2019s tolerance', topExit: 'Zynga IPO: $7B (then collapsed)',
+    examples: [
+      { name: 'Zynga (on Facebook)', desc: "Built a gaming empire on Facebook\u2019s social graph. FarmVille was Facebook\u2019s most popular activity. Then Facebook changed the rules, and Zynga nearly died." },
+      { name: 'Third-party Twitter clients', desc: "Built better Twitter experiences than Twitter itself. Tweetbot, Twitterrific \u2014 beloved apps. Twitter killed API access. They all died overnight." },
+      { name: 'Amazon seller tools', desc: "Jungle Scout, Helium 10 \u2014 entire ecosystems parasitizing Amazon\u2019s marketplace data. They thrive exactly as long as Amazon allows them to." },
+    ],
+    flaw: "The host wakes up. One API change, one policy update, one terms-of-service revision and you\u2019re dead overnight. The Parasite is the most fragile archetype. There is no moat \u2014 only speed.",
+  },
+  {
+    num: 22, name: 'The Casino',
+    lore: "The Casino builds systems where the user experience IS the variable outcome \u2014 gamification, speculation, variable rewards. The Casino doesn\u2019t sell a product. They sell the possibility of an outcome. Engagement is driven by dopamine, not utility. The house always wins, but the game is designed so the player always believes the next pull might change everything.",
+    quote: "The house always wins. But the players keep playing because they might.",
+    coreAsset: 'Behavioral Loops', moat: 'Psychological Lock-in',
+    revenueModel: 'PFOF + Spreads + In-app Purchase', takeRate: '2\u201330% house edge (hidden)', marketSize: '$250B+ online gambling + trading', topExit: 'DraftKings: $20B+ market cap',
+    examples: [
+      { name: 'Robinhood', desc: "Made stock trading feel like a game. Confetti animations on trades, zero-fee dopamine hits. Democratized investing or gamified gambling \u2014 depends who you ask." },
+      { name: 'DraftKings', desc: "Turned sports fandom into a speculation engine. Every game becomes a financial instrument. The bet is the product." },
+      { name: 'Gacha games', desc: "Genshin Impact, FIFA Ultimate Team \u2014 the core loop is \u2018maybe this pull gives me the rare character.\u2019 Variable rewards on a cosmic scale." },
+    ],
+    flaw: "Regulation. When the government decides you\u2019re a casino, you get regulated like one. And regulators move slowly but permanently. The Casino archetype lives on borrowed legality.",
+  },
+  // ═══════════════════ CHAPTER VII: THE INVISIBLE LAYER ═══════════════════
+  {
+    num: 23, name: 'The Translator',
+    lore: "The Translator sits between two systems, protocols, or worlds that can\u2019t talk to each other and makes them interoperable. Not a Pipe Layer \u2014 they don\u2019t move data. They convert it. They speak both languages fluently. In a world of fragmented software stacks, the Translator profits from incompatibility itself.",
+    quote: "Two systems that can\u2019t talk are two markets waiting to be bridged.",
+    coreAsset: 'Integration Breadth', moat: 'Connector Network Effects',
+    revenueModel: 'Usage-Based (tasks/connections)', takeRate: '$0\u201350/mo SMB, $50\u2013500K enterprise', marketSize: '$15B+ iPaaS market', topExit: 'MuleSoft acquired: $6.5B (Salesforce)',
+    examples: [
+      { name: 'Zapier', desc: "Translates between 6,000+ apps. \u2018When this happens in Slack, do this in Google Sheets.\u2019 Zapier\u2019s value is proportional to the world\u2019s incompatibility." },
+      { name: 'Segment', desc: "Translates customer data into every analytics tool\u2019s language. One API in, every destination out. Twilio paid $3.2B for the Rosetta Stone of customer data." },
+      { name: 'MuleSoft', desc: "Enterprise translation at scale. Salesforce paid $6.5B because enterprise systems are a tower of Babel, and MuleSoft was the only interpreter." },
+    ],
+    flaw: "The systems learn each other\u2019s language. Native integrations kill the Translator. When Slack builds a direct Google Sheets integration, Zapier loses that workflow forever. The Translator profits from dysfunction \u2014 and the world slowly gets less dysfunctional.",
+  },
+  {
+    num: 24, name: 'The Fossil Fuel Company',
+    lore: "The Fossil Fuel Company extracts value from legacy systems that everyone wants to leave but can\u2019t. They don\u2019t innovate \u2014 they maintain. They\u2019re the consulting firm that keeps the COBOL running, the middleware that connects SAP to everything else, the migration tool that\u2019s always \u2018temporary\u2019 but lives forever. Their business is the past, and the past is more durable than anyone admits.",
+    quote: "The future is unevenly distributed. Someone has to maintain the past.",
+    coreAsset: 'Legacy Knowledge', moat: 'Nobody Else Wants to Learn This',
+    revenueModel: 'Maintenance Contracts + Consulting', takeRate: '$500K\u201350M+/yr enterprise contracts', marketSize: '$300B+ legacy modernization', topExit: 'IBM mainframe: $5B+/yr revenue alone',
+    examples: [
+      { name: 'IBM', desc: "Mainframe maintenance alone generates billions. Fortune 500 companies run critical systems on IBM hardware from the 1990s. Nobody wants to learn mainframes. IBM has no competition." },
+      { name: 'Micro Focus', desc: "COBOL modernization. 95% of ATM transactions still run on COBOL. Micro Focus maintains the code the world pretends doesn\u2019t exist." },
+      { name: 'Informatica', desc: "Legacy data integration. Every enterprise has decades of data in formats nobody remembers. Informatica is the archaeologist that keeps the pipes flowing." },
+    ],
+    flaw: "The legacy eventually does die. Slowly, painfully, but it dies. You\u2019re extracting from a finite resource. The Fossil Fuel Company must find the next dying system before the current one finally flatlines.",
+  },
+  {
+    num: 25, name: 'The Ghost',
+    lore: "The Ghost builds the white-label infrastructure that powers products under other people\u2019s brands. The end user never knows the Ghost exists. They\u2019re the API behind the fintech app, the fulfillment behind the DTC brand, the engine inside someone else\u2019s car. Invisible by design, indispensable by architecture.",
+    quote: "The best infrastructure is the kind nobody knows is there.",
+    coreAsset: 'White-label Capability', moat: 'Deep Embedding + Invisibility',
+    revenueModel: 'Per-transaction / Per-API-call', takeRate: '$0.01\u20131.00 per API call or card txn', marketSize: '$30B+ BaaS / embedded finance', topExit: 'Marqeta IPO: $16B',
+    examples: [
+      { name: 'Marqeta', desc: "Powers the cards behind Cash App, DoorDash, Affirm, Instacart. 90% of fintech cards you\u2019ve used are Marqeta underneath. You\u2019ve never heard of them." },
+      { name: 'Twilio (ghost mode)', desc: "When you get a verification code from Uber or an appointment reminder from your dentist, that\u2019s Twilio. The end user never sees the brand." },
+      { name: 'Foxconn', desc: "Manufactures iPhones, PlayStations, Kindles. The Ghost that builds the world\u2019s most famous hardware under other people\u2019s logos." },
+    ],
+    flaw: "No brand equity. If your customer dies, you lose revenue instantly. The Ghost has no relationship with the end user. You\u2019re invisible \u2014 which is the strength and the vulnerability.",
+  },
+  {
+    num: 26, name: 'The Landlord',
+    lore: "The Landlord owns digital real estate that others rent. Not a platform exactly \u2014 they don\u2019t enable building. They just own space that has traffic, attention, or strategic position, and they lease it out. The Landlord\u2019s power comes from location, not innovation. They got there first, or they bought the land, and now everyone else pays rent.",
+    quote: "Location, location, location \u2014 even in cyberspace.",
+    coreAsset: 'Digital Real Estate', moat: 'Position + Scarcity',
+    revenueModel: 'CPM / CPC / Rent', takeRate: '$1\u2013100 CPM or $1\u201350 CPC', marketSize: '$600B+ digital advertising', topExit: 'Google Ads: $225B/yr revenue',
+    examples: [
+      { name: 'Google Ads', desc: "Owns the top of the search results page. Businesses rent that space for $200B+ per year. The landlord of internet intent." },
+      { name: 'App Store shelf space', desc: "Beyond the platform play \u2014 the featured spots, the top charts, the search rankings. Developers pay (in fees and ad spend) to be visible on Apple\u2019s property." },
+      { name: 'Domain investors', desc: "Premium .com domains are digital beachfront property. Cars.com, Insurance.com \u2014 the URL alone is worth millions because of the location." },
+    ],
+    flaw: "Tenants eventually want to own. Direct-to-consumer brands bypass the landlord. SEO gives way to social. The Landlord\u2019s property value depends on traffic patterns they don\u2019t control. When the foot traffic moves, the rent drops.",
+  },
+];
+
+/* ═══════════════════════════════════════════════════════
+   PAGE GENERATION ENGINE
+   Uses DOM API (createElement/textContent) for safety
+   ═══════════════════════════════════════════════════════ */
+var bookEl = document.getElementById('book');
+var pages = [];
+var currentPage = 0;
+
+function el(tag, className, textContent) {
+  var e = document.createElement(tag);
+  if (className) e.className = className;
+  if (textContent) e.textContent = textContent;
+  return e;
+}
+
+function getChapterForArchetype(idx) {
+  for (var i = 0; i < CHAPTERS.length; i++) {
+    if (CHAPTERS[i].archetypes.indexOf(idx) !== -1) return CHAPTERS[i];
+  }
+  return CHAPTERS[0];
+}
+
+function getChapterLabel(pageIdx) {
+  var pg = pages[pageIdx];
+  if (!pg) return '';
+  if (pg.type === 'cover') return 'The Tech Codex';
+  if (pg.type === 'toc') return 'Table of Contents';
+  if (pg.type === 'chapter') return 'Chapter ' + pg.chapter.num;
+  if (pg.type === 'archetype') return 'Chapter ' + pg.chapter.num + ' \u2014 ' + pg.chapter.title;
+  if (pg.type === 'colophon') return 'Finis';
+  return '';
+}
+
+/* -------- COVER -------- */
+function buildCover() {
+  var page = el('section', 'page');
+  var cover = el('div', 'cover');
+
+  cover.appendChild(el('div', 'cover-label', 'A Field Guide for Founders'));
+  cover.appendChild(el('div', 'cover-rule'));
+
+  var h1 = el('h1');
+  h1.appendChild(document.createTextNode('The Tech '));
+  h1.appendChild(document.createElement('br'));
+  var em = el('em');
+  em.textContent = 'Codex';
+  h1.appendChild(em);
+  cover.appendChild(h1);
+
+  cover.appendChild(el('div', 'cover-sub', '26 Archetypes of How Tech Companies Are Built'));
+  cover.appendChild(el('div', 'cover-desc', 'A dark, editorial reference on the patterns that recur across every generation of technology companies. Seven chapters. Twenty-six archetypes. The strategies, the moats, the fatal flaws.'));
+  cover.appendChild(el('div', 'cover-meta', '7 Chapters \u00B7 26 Volumes \u00B7 One Codex'));
+
+  var btn = el('button', 'cover-enter', 'Enter the Codex');
+  btn.addEventListener('click', function() { nextPage(); });
+  cover.appendChild(btn);
+
+  page.appendChild(cover);
+  pages.push({ el: page, type: 'cover' });
+  bookEl.appendChild(page);
+}
+
+/* -------- TABLE OF CONTENTS -------- */
+function buildTOC() {
+  var page = el('section', 'page');
+  var toc = el('div', 'toc');
+
+  var header = el('div', 'toc-header');
+  header.appendChild(el('h2', null, 'Table of Contents'));
+  header.appendChild(el('div', 'toc-header-sub', '26 Archetypes Across 7 Chapters'));
+  toc.appendChild(header);
+
+  var pageOffset = 2;
+
+  CHAPTERS.forEach(function(ch) {
+    var chDiv = el('div', 'toc-chapter');
+    chDiv.appendChild(el('div', 'toc-chapter-title', 'Chapter ' + ch.num + ' \u2014 ' + ch.title));
+
+    pageOffset++; // chapter title page
+
+    ch.archetypes.forEach(function(ai) {
+      var a = ARCHETYPES[ai];
+      var archPageIdx = pageOffset;
+      var entry = el('div', 'toc-entry');
+      entry.appendChild(el('span', 'toc-num', String(a.num).padStart(2, '0')));
+      entry.appendChild(el('span', 'toc-name', a.name));
+      entry.appendChild(el('span', 'toc-dots'));
+      entry.appendChild(el('span', 'toc-page-ref', String(archPageIdx)));
+
+      (function(idx) {
+        entry.addEventListener('click', function() { goToPage(idx); });
+      })(archPageIdx);
+
+      chDiv.appendChild(entry);
+      pageOffset++;
+    });
+
+    toc.appendChild(chDiv);
+  });
+
+  page.appendChild(toc);
+  pages.push({ el: page, type: 'toc' });
+  bookEl.appendChild(page);
+}
+
+/* -------- CHAPTER TITLE PAGE -------- */
+function buildChapterPage(ch) {
+  var page = el('section', 'page');
+  var cpg = el('div', 'chapter-page');
+
+  cpg.appendChild(el('div', 'chapter-num', 'Chapter ' + ch.num));
+  cpg.appendChild(el('h2', 'chapter-title', ch.title));
+  cpg.appendChild(el('div', 'chapter-rule'));
+
+  var archList = el('div', 'chapter-archetypes');
+  ch.archetypes.forEach(function(i, idx) {
+    if (idx > 0) archList.appendChild(document.createElement('br'));
+    archList.appendChild(document.createTextNode(ARCHETYPES[i].name));
+  });
+  cpg.appendChild(archList);
+
+  page.appendChild(cpg);
+  pages.push({ el: page, type: 'chapter', chapter: ch });
+  bookEl.appendChild(page);
+}
+
+/* -------- ARCHETYPE PAGE -------- */
+function buildArchetypePage(a, ch) {
+  var page = el('section', 'page');
+  var apg = el('div', 'archetype-page');
+
+  // Header
+  var header = el('div', 'arch-header');
+  header.appendChild(el('span', 'arch-watermark', a.name.replace('The ', '')));
+
+  var kicker = el('div', 'arch-kicker');
+  kicker.appendChild(el('span', 'arch-kicker-line'));
+  kicker.appendChild(el('span', 'arch-kicker-text', 'Archetype ' + String(a.num).padStart(2, '0')));
+  header.appendChild(kicker);
+
+  header.appendChild(el('div', 'arch-vol', 'Chapter ' + ch.num + ' \u2014 ' + ch.title));
+  header.appendChild(el('h2', 'arch-title', a.name));
+  apg.appendChild(header);
+
+  // Lore
+  var lore = el('div', 'arch-lore');
+  lore.appendChild(el('p', null, a.lore));
+  apg.appendChild(lore);
+
+  // Quote
+  var quote = el('div', 'arch-quote');
+  quote.appendChild(el('span', 'arch-quote-mark', '\u201C'));
+  quote.appendChild(el('p', null, a.quote));
+  apg.appendChild(quote);
+
+  // Stats
+  var stats = el('div', 'arch-stats');
+  var statFields = [
+    ['Core Asset', a.coreAsset],
+    ['Moat Type', a.moat],
+    ['Revenue Model', a.revenueModel],
+    ['Take Rate', a.takeRate],
+    ['Market Size', a.marketSize],
+    ['Top Exit', a.topExit],
+  ];
+  statFields.forEach(function(sf) {
+    if (sf[1]) {
+      var s = el('div', 'arch-stat');
+      s.appendChild(el('div', 'arch-stat-label', sf[0]));
+      s.appendChild(el('div', 'arch-stat-value', sf[1]));
+      stats.appendChild(s);
+    }
+  });
+  apg.appendChild(stats);
+
+  // Examples
+  apg.appendChild(el('div', 'arch-examples-title', '// Famous Examples'));
+  var exGrid = el('div', 'arch-examples');
+  a.examples.forEach(function(ex) {
+    var exDiv = el('div', 'arch-example');
+    exDiv.appendChild(el('div', 'arch-example-name', ex.name));
+    exDiv.appendChild(el('div', 'arch-example-desc', ex.desc));
+    exGrid.appendChild(exDiv);
+  });
+  apg.appendChild(exGrid);
+
+  // Fatal flaw
+  var flaw = el('div', 'arch-flaw');
+  var flawLabel = el('div', 'arch-flaw-label');
+  flawLabel.appendChild(el('span', 'arch-flaw-dot'));
+  flawLabel.appendChild(document.createTextNode('The Fatal Flaw'));
+  flaw.appendChild(flawLabel);
+  flaw.appendChild(el('p', null, a.flaw));
+  apg.appendChild(flaw);
+
+  page.appendChild(apg);
+  pages.push({ el: page, type: 'archetype', chapter: ch, archetype: a });
+  bookEl.appendChild(page);
+}
+
+/* -------- COLOPHON -------- */
+function buildColophon() {
+  var page = el('section', 'page');
+  var col = el('div', 'colophon');
+  col.appendChild(el('h2', null, '\u201CEvery company is a variation on an archetype. Know yours, and you know your destiny.\u201D'));
+  col.appendChild(el('div', 'end-rule'));
+  col.appendChild(el('p', null, 'The Tech Codex \u00B7 26 Archetypes \u00B7 Finis'));
+  page.appendChild(col);
+  pages.push({ el: page, type: 'colophon' });
+  bookEl.appendChild(page);
+}
+
+/* -------- ASSEMBLE -------- */
+buildCover();
+buildTOC();
+CHAPTERS.forEach(function(ch) {
+  buildChapterPage(ch);
+  ch.archetypes.forEach(function(ai) {
+    buildArchetypePage(ARCHETYPES[ai], ch);
+  });
+});
+buildColophon();
+pages[0].el.classList.add('active');
+
+/* ═══════════════════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════════════════ */
+var prevBtn = document.getElementById('prevBtn');
+var nextBtn = document.getElementById('nextBtn');
+var navChapter = document.getElementById('navChapter');
+var navPageEl = document.getElementById('navPage');
+var tocBtn = document.getElementById('tocBtn');
+
+function updateNav() {
+  prevBtn.disabled = currentPage === 0;
+  nextBtn.disabled = currentPage === pages.length - 1;
+  navChapter.textContent = getChapterLabel(currentPage);
+  navPageEl.textContent = (currentPage + 1) + ' / ' + pages.length;
+  tocBtn.style.display = currentPage === 0 ? 'none' : 'block';
+}
+
+function goToPage(idx) {
+  if (idx < 0 || idx >= pages.length || idx === currentPage) return;
+  var direction = idx > currentPage ? 'left' : 'right';
+  var currentEl = pages[currentPage].el;
+  var nextEl = pages[idx].el;
+
+  currentEl.classList.remove('active');
+  currentEl.classList.add(direction === 'left' ? 'exit-left' : 'exit-right');
+
+  nextEl.classList.remove('exit-left', 'exit-right');
+  nextEl.style.transform = direction === 'left' ? 'translateX(40px)' : 'translateX(-40px)';
+  nextEl.style.opacity = '0';
+
+  requestAnimationFrame(function() {
+    nextEl.classList.add('active');
+    nextEl.style.transform = '';
+    nextEl.style.opacity = '';
+    nextEl.scrollTop = 0;
+  });
+
+  setTimeout(function() {
+    currentEl.classList.remove('exit-left', 'exit-right');
+  }, 400);
+
+  currentPage = idx;
+  updateNav();
+}
+
+function nextPage() { goToPage(currentPage + 1); }
+function prevPage() { goToPage(currentPage - 1); }
+
+prevBtn.addEventListener('click', prevPage);
+nextBtn.addEventListener('click', nextPage);
+tocBtn.addEventListener('click', function() { goToPage(1); });
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); nextPage(); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prevPage(); }
+});
+
+/* Touch swipe support */
+var touchStartX = 0;
+var touchStartY = 0;
+bookEl.addEventListener('touchstart', function(e) {
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+}, { passive: true });
+
+bookEl.addEventListener('touchend', function(e) {
+  var dx = e.changedTouches[0].screenX - touchStartX;
+  var dy = e.changedTouches[0].screenY - touchStartY;
+  if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+    if (dx < 0) nextPage();
+    else prevPage();
+  }
+}, { passive: true });
+
+updateNav();
+</script>
+</body>
+</html>
